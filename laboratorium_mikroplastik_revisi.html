@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorium Mikroplastik Interaktif</title>
+<style>
+:root{--navy:#073b5c;--blue:#087eaa;--aqua:#43c5d5;--pale:#effaff;--ink:#17394b;--coral:#f16f86;--gold:#f2aa43}
+*{box-sizing:border-box}body{margin:0;background:#e3f5f9;font-family:Arial,sans-serif;color:var(--ink)}
+.app{max-width:1420px;margin:auto;padding:16px;background:linear-gradient(135deg,#f8fdff,#e5f7fb);min-height:100vh}
+header{background:linear-gradient(110deg,#063b5c,#087eaa);color:white;padding:17px 21px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 8px 22px #06466622}
+.kicker{font-size:10px;letter-spacing:2px;color:#a9edf4;font-weight:bold}h1{font-size:clamp(21px,3vw,31px);margin:5px 0}header p{font-size:12px;line-height:1.45;margin:0;color:#e0f8fc}.tag{border:1px solid #9ae5ed;border-radius:30px;padding:9px 12px;font-size:11px;font-weight:bold;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,.85fr);gap:14px;margin-top:14px}
+.panel{background:white;border:1px solid #c9e8ef;border-radius:17px;overflow:hidden;box-shadow:0 6px 20px #0b587010}
+.head{padding:13px 16px;display:flex;justify-content:space-between;gap:8px;align-items:center}.head h2,.section-head{font-size:16px;color:var(--navy);margin:0}.hint{font-size:10px;color:#648293}
+.scene{height:350px;position:relative;background:linear-gradient(#aeeaf3 0%,#ddf8f9 37%,#138bb1 38%,#064e7a 100%)}canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;top:12px;left:12px;background:#ffffffdf;padding:8px 11px;border-radius:9px;font-size:11px;font-weight:bold;color:#075477}
+.zoom{position:absolute;right:12px;bottom:12px;width:135px;height:105px;border:2px solid #fff;border-radius:12px;background:#e8fbff;box-shadow:0 3px 12px #00354b55;overflow:hidden}
+.zoom b{display:block;background:#087eaa;color:#fff;font-size:9px;padding:5px;text-align:center}.zoom canvas{height:78px}
+.controls{padding:13px 16px 16px;background:#f8fdff;border-top:1px solid #d8edf2}.line{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:bold;color:var(--navy)}input[type=range]{width:100%;accent-color:#087eaa;margin:13px 0 4px}.scale{display:flex;justify-content:space-between;font-size:9px;color:#688493}
+button{border:0;border-radius:9px;padding:9px 11px;background:#e5f5f9;color:#075477;font-weight:bold;font-size:11px;cursor:pointer}button:hover{filter:brightness(.96)}button.active,button.primary{background:#087eaa;color:#fff}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.side{padding:16px}.side h2{font-size:16px;color:var(--navy);margin:0 0 11px}.instruction{padding:10px 11px;border-radius:11px;background:#eff9fc;margin-bottom:8px}.instruction b{font-size:11px;color:#075477}.instruction p{font-size:11px;line-height:1.45;margin:4px 0 0}.status{border:1px solid #d6edf2;background:#fbfeff;padding:12px;border-radius:11px;margin-top:11px}.status small{font-size:9px;letter-spacing:1px;color:#688493;font-weight:bold}.status h3{font-size:14px;color:var(--navy);margin:5px 0}.status p{font-size:11px;line-height:1.5;margin:0}
+.bottom{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}.section{padding:15px}.section-head{margin-bottom:5px}.sub{font-size:10px;color:#648293;margin:0 0 11px;line-height:1.4}
+.typebuttons{display:flex;gap:6px;flex-wrap:wrap}.typebuttons button{border:1px solid #d0e9ef;background:#f2fbfd}.typebuttons button.active{background:#087eaa;color:white;border-color:#087eaa}
+.detail{display:grid;grid-template-columns:70px 1fr;gap:11px;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:#f0f9fc}.shape{width:64px;height:60px;background:#d9f3f7;border-radius:10px;display:grid;place-items:center}.shape svg{width:55px;height:50px}.detail h3{font-size:13px;color:var(--navy);margin:0 0 4px}.detail p{font-size:10.5px;line-height:1.45;margin:0}.source{font-size:10px;color:#476d7e;margin-top:5px;font-weight:bold}
+.quiz-item{font-size:11px;font-weight:bold;margin:10px 0 5px}.option{display:block;padding:6px 8px;border:1px solid #dcecf1;border-radius:8px;margin:4px 0;font-size:10px;cursor:pointer}.option input{margin-right:6px;accent-color:#087eaa}.quiz button{margin-top:8px}.result{font-size:11px;font-weight:bold;min-height:16px;margin:8px 0 0;color:#087eaa}
+.foot{text-align:center;font-size:9px;color:#688493;padding:12px 0 0}
+@media(max-width:850px){.layout,.bottom{grid-template-columns:1fr}.scene{height:320px}.tag{display:none}}
+@media(max-width:480px){.app{padding:8px}.scene{height:280px}.zoom{width:112px;height:91px}.zoom canvas{height:64px}.head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="app">
+<header><div><div class="kicker">LABORATORIUM IPA • EKSPLORASI MANDIRI</div><h1>MISTERI MIKROPLASTIK DI PERAIRAN</h1><p>Geser pengatur untuk melihat sampah plastik retak, pecah, lalu menjadi partikel kecil. Klik jenis mikroplastik untuk mengenali bentuk dan sumbernya.</p></div><div class="tag">MEDIA INTERAKTIF SMP</div></header>
+<div class="layout">
+<section class="panel">
+ <div class="head"><h2>01 / Simulasi perubahan sampah plastik</h2><span class="hint">Kendalikan sendiri dengan slider</span></div>
+ <div class="scene"><canvas id="mainCanvas"></canvas><div class="overlay" id="stageLabel">PLASTIK MASIH UTUH</div>
+  <div class="zoom"><b>PERBESAR: PARTIKEL KECIL</b><canvas id="zoomCanvas"></canvas></div>
+ </div>
+ <div class="controls"><div class="line"><span>Geser untuk memulai proses penguraian</span><span id="pct">0%</span></div>
+ <input id="slider" type="range" min="0" max="100" value="0">
+ <div class="scale"><span>Utuh</span><span>Retak</span><span>Terpecah</span><span>Mikroplastik</span></div>
+ <div class="btns"><button id="uv" class="active">☀ Paparan sinar UV</button><button id="wave">〰 Gesekan gelombang</button><button id="reset">↺ Ulangi simulasi</button></div></div>
+</section>
+<aside class="panel side"><h2>02 / Petunjuk eksplorasi</h2>
+ <div class="instruction"><b>1. Mulai dari 0%</b><p>Amati botol plastik yang masih utuh. Perhatikan ukuran dan bentuknya.</p></div>
+ <div class="instruction"><b>2. Geser slider perlahan</b><p>Naikkan persentase. Amati retakan yang muncul, bagian botol yang terlepas, dan jumlah partikel kecil.</p></div>
+ <div class="instruction"><b>3. Coba dua faktor lingkungan</b><p>Klik sinar UV dan gesekan gelombang. Bandingkan pengaruh keduanya pada visualisasi.</p></div>
+ <div class="instruction"><b>4. Amati partikel</b><p>Lihat kotak perbesaran di kanan bawah simulasi. Catat perubahan yang kamu temukan di LKPD.</p></div>
+ <div class="status"><small>KONDISI SAAT INI</small><h3 id="stateTitle">Botol plastik utuh</h3><p id="stateText">Belum terlihat retakan. Plastik masih berbentuk benda besar.</p></div>
+</aside></div>
+<div class="bottom">
+<section class="panel section"><h2 class="section-head">03 / Macam-macam mikroplastik dan asalnya</h2><p class="sub">Klik setiap nama untuk melihat bentuk, contoh sumber, dan asal partikel.</p>
+ <div class="typebuttons"><button class="active" data-type="fiber">Fiber</button><button data-type="fragment">Fragment</button><button data-type="film">Film</button><button data-type="bead">Beads</button><button data-type="foam">Foam</button></div>
+ <div class="detail"><div class="shape" id="shape"></div><div><h3 id="typeTitle">FIBER (SERAT)</h3><p id="typeDesc">Partikel berbentuk benang halus.</p><div class="source" id="typeSource">ASAL: serat pakaian sintetis, tali, dan jaring.</div></div></div>
+ <p class="sub" style="margin:9px 0 0">Mikroplastik adalah partikel plastik berukuran kurang dari 5 mm. Bentuk saja belum cukup untuk memastikan jenis polimernya; diperlukan analisis laboratorium.</p>
+</section>
+<section class="panel section"><h2 class="section-head">04 / Uji pemahaman</h2><p class="sub">Pilih satu jawaban yang paling tepat.</p>
+ <div class="quiz-item">1. Mikroplastik berukuran...</div>
+ <label class="option"><input type="radio" name="q1" value="a">Lebih dari 5 cm</label><label class="option"><input type="radio" name="q1" value="b">Kurang dari 5 mm</label>
+ <div class="quiz-item">2. Serat mikro dari pakaian sintetis termasuk bentuk...</div>
+ <label class="option"><input type="radio" name="q2" value="a">Fiber</label><label class="option"><input type="radio" name="q2" value="b">Film</label>
+ <div class="quiz-item">3. Botol plastik besar yang pecah menjadi partikel kecil menghasilkan mikroplastik...</div>
+ <label class="option"><input type="radio" name="q3" value="a">Primer</label><label class="option"><input type="radio" name="q3" value="b">Sekunder</label>
+ <button class="primary" id="check">Periksa jawaban</button><p class="result" id="result" aria-live="polite"></p>
+</section></div>
+<div class="foot">Model visual edukatif, bukan simulasi kimia atau pengukuran lapangan. Proses pelapukan plastik di alam berlangsung dalam waktu yang bervariasi.</div>
+</main>
+<script>
+const main=document.getElementById('mainCanvas'),ctx=main.getContext('2d'),zoom=document.getElementById('zoomCanvas'),z=zoom.getContext('2d'),slider=document.getElementById('slider');
+let W=0,H=0,ZW=0,ZH=0,p=0,mode='uv',tick=0;
+function fit(){let r=main.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;main.width=W*d;main.height=H*d;ctx.setTransform(d,0,0,d,0,0);let q=zoom.getBoundingClientRect();ZW=q.width;ZH=q.height;zoom.width=ZW*d;zoom.height=ZH*d;z.setTransform(d,0,0,d,0,0)}window.addEventListener('resize',fit);fit();
+const rand=i=>{let a=Math.sin(i*127.1+8.7)*43758.5453;return a-Math.floor(a)};
+function bottle(x,y,s,crack,breakup){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=1-breakup*.86;
+let g=ctx.createLinearGradient(-35,0,35,0);g.addColorStop(0,'#73cbd7');g.addColorStop(.5,'#efffff');g.addColorStop(1,'#55b9ca');ctx.fillStyle=g;ctx.strokeStyle='#f4ffff';ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-34,-82);ctx.quadraticCurveTo(-34,-101,-18,-109);ctx.lineTo(-13,-127);ctx.lineTo(13,-127);ctx.lineTo(18,-109);ctx.quadraticCurveTo(34,-101,34,-82);ctx.lineTo(34,0);ctx.quadraticCurveTo(0,13,-34,0);ctx.fill();ctx.stroke();
+ctx.fillStyle='#087eaa';ctx.fillRect(-15,-143,30,17);ctx.fillStyle='#f8ffff';ctx.fillRect(-28,-65,56,23);
+if(crack>0){ctx.strokeStyle='#c87a28';ctx.lineWidth=2.2;for(let i=0;i<Math.ceil(crack*9);i++){let yy=-115+i*12;ctx.beginPath();ctx.moveTo(rand(i)*36-18,yy);ctx.lineTo(rand(i+10)*40-20,yy+13);ctx.lineTo(rand(i+20)*35-17,yy+24);ctx.stroke()}}
+ctx.restore();
+}
+function drawScene(){
+ ctx.clearRect(0,0,W,H);
+ // underwater rays and wave lines
+ for(let k=0;k<6;k++){ctx.strokeStyle='rgba(239,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<W;x+=7){let y=H*.39+k*29+Math.sin(x*.025+tick*.035+k)*4;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()}
+ ctx.fillStyle='rgba(255,218,115,.9)';ctx.beginPath();ctx.arc(W*.82,H*.14,19,0,7);ctx.fill();
+ let crack=Math.max(0,Math.min(1,(p-8)/38)),breakup=Math.max(0,Math.min(1,(p-48)/50));
+ // fragments emerge from bottle area and spread through water
+ let count=Math.floor(Math.max(0,p-22)*1.65);
+ for(let i=0;i<count;i++){
+  let spread=(p/100);let x=W*.49+(rand(i+2)-.5)*W*(.16+spread*.78),y=H*.62+(rand(i+90)-.5)*H*(.12+spread*.65);
+  let s=2.5+rand(i+40)*(p>72?3.5:8);let micro=p>70 && i>count*.47;
+  ctx.save();ctx.translate(x,y);ctx.rotate(rand(i+70)*6+tick*.003);ctx.fillStyle=micro?'#ff718b':(mode==='uv'?'#f3ae43':'#f08f38');
+  if(micro){ctx.beginPath();ctx.ellipse(0,0,s*.45,s*1.25,0,0,Math.PI*2);ctx.fill()}
+  else{ctx.beginPath();ctx.moveTo(-s,-s*.7);ctx.lineTo(s*.8,-s);ctx.lineTo(s*1.2,s*.3);ctx.lineTo(-s*.4,s);ctx.closePath();ctx.fill()}
+  ctx.restore();
+ }
+ // progressively visible cracks and missing chunks
+ if(p<94)bottle(W*.48,H*.72,Math.min(W,H)/340,crack,breakup);
+ // little detached pieces around bottle to make tearing obvious
+ if(p>42&&p<88){for(let i=0;i<Math.floor((p-42)*.45);i++){let a=i*2.4;let x=W*.48+Math.cos(a)*((p-35)*.75);let y=H*.72+Math.sin(a)*((p-35)*.48);ctx.fillStyle='#f3a642';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+7,y-8);ctx.lineTo(x+11,y+3);ctx.closePath();ctx.fill()}}
+ if(mode==='wave'){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(W*.17+i*20,H*.55,19+i*7,Math.PI,Math.PI*1.8);ctx.stroke()}}
+ // bottom sediment
+ ctx.fillStyle='rgba(3,54,87,.22)';ctx.fillRect(0,H*.91,W,H*.09);
+ tick++;requestAnimationFrame(drawScene);
+}
+function drawZoom(){
+ z.clearRect(0,0,ZW,ZH);let n=Math.floor(p*1.2);
+ for(let i=0;i<n;i++){let x=rand(i+333)*ZW,y=rand(i+777)*ZH,s=2+rand(i+555)*5;z.save();z.translate(x,y);z.rotate(rand(i)*6);z.fillStyle=p>68&&i>n*.4?'#ef6883':'#efa53b';if(p>68&&i>n*.4){z.beginPath();z.ellipse(0,0,s*.55,s*1.4,0,0,7);z.fill()}else{z.beginPath();z.moveTo(-s,-s);z.lineTo(s,-s*.4);z.lineTo(s*.7,s);z.lineTo(-s*.8,s*.6);z.fill()}z.restore()}
+ requestAnimationFrame(drawZoom);
+}
+const labels=[
+ ['PLASTIK MASIH UTUH','Botol plastik utuh','Belum terlihat retakan. Sampah plastik masih berbentuk benda besar.'],
+ ['MULAI MENGALAMI PELAPUKAN','Permukaan mulai retak','Retakan mulai muncul. Paparan sinar UV, oksigen, dan perubahan suhu dapat melemahkan struktur plastik.'],
+ ['TERPECAH MENJADI FRAGMEN','Potongan plastik terlepas','Bagian plastik mulai terlepas menjadi fragmen yang lebih kecil karena pelapukan dan gesekan.'],
+ ['PARTIKEL MIKROPLASTIK','Partikel kecil menyebar','Fragmen digambarkan terpecah lebih lanjut menjadi partikel sangat kecil. Mikroplastik berukuran kurang dari 5 mm.']
+];
+function update(){p=+slider.value;document.getElementById('pct').textContent=p+'%';let i=p<10?0:p<42?1:p<72?2:3;document.getElementById('stageLabel').textContent=labels[i][0];document.getElementById('stateTitle').textContent=labels[i][1];document.getElementById('stateText').textContent=labels[i][2]}
+slider.addEventListener('input',update);
+document.getElementById('uv').onclick=()=>{mode='uv';document.getElementById('uv').classList.add('active');document.getElementById('wave').classList.remove('active');document.getElementById('stateText').textContent='Sinar UV dari matahari dapat membantu proses pelapukan plastik dalam jangka waktu lama.'};
+document.getElementById('wave').onclick=()=>{mode='wave';document.getElementById('wave').classList.add('active');document.getElementById('uv').classList.remove('active');document.getElementById('stateText').textContent='Gesekan gelombang dan benturan dengan pasir atau batu dapat membantu memecah plastik yang telah rapuh.'};
+document.getElementById('reset').onclick=()=>{slider.value=0;mode='uv';document.getElementById('uv').classList.add('active');document.getElementById('wave').classList.remove('active');update()};
+const typeData={
+fiber:['FIBER (SERAT)','Berbentuk seperti benang atau rambut halus.','ASAL: serat pakaian sintetis (poliester/nilon) yang terlepas saat dicuci; tali dan jaring plastik.','<svg viewBox="0 0 60 55"><path d="M5 48Q18 5 29 29T55 7M4 20Q25 50 49 15M8 53Q30 32 55 45" fill="none" stroke="#e87582" stroke-width="3.5" stroke-linecap="round"/></svg>'],
+fragment:['FRAGMENT (PECAHAN)','Bentuknya tidak beraturan dan memiliki sisi atau sudut.','ASAL: botol minuman, tutup botol, wadah, dan benda plastik besar yang rapuh lalu pecah.','<svg viewBox="0 0 60 55"><path d="M8 10L43 4 56 23 46 49 15 45 4 28Z" fill="#f2a640" stroke="#bf791e" stroke-width="2"/></svg>'],
+film:['FILM (LEMBARAN)','Berbentuk lembaran plastik yang tipis dan lentur.','ASAL: kantong belanja, bungkus makanan, dan plastik pembungkus yang terkoyak.','<svg viewBox="0 0 60 55"><path d="M6 12Q28 3 55 10L49 47Q25 53 8 42Z" fill="#65c3d1" stroke="#1888a4" stroke-width="2"/><path d="M14 19Q31 12 49 18" fill="none" stroke="#eaffff" stroke-width="3"/></svg>'],
+bead:['BEADS / PELLET (BUTIRAN)','Berbentuk bulat atau hampir bulat seperti butiran kecil.','ASAL: butiran bahan baku plastik (pellet/nurdles) yang tercecer saat produksi atau pengangkutan; juga partikel mikro pada produk tertentu.','<svg viewBox="0 0 60 55"><g fill="#ef7186"><circle cx="15" cy="18" r="8"/><circle cx="39" cy="13" r="6"/><circle cx="43" cy="38" r="9"/><circle cx="17" cy="42" r="5"/></g><g fill="#ffdce2"><circle cx="12" cy="15" r="2"/><circle cx="37" cy="11" r="2"/></g></svg>'],
+foam:['FOAM (BUSA)','Berstruktur ringan, berongga, dan mudah rapuh.','ASAL: styrofoam atau busa kemasan yang hancur menjadi potongan kecil.','<svg viewBox="0 0 60 55"><path d="M10 12L26 6 44 12 56 27 48 47 29 52 10 41 4 25Z" fill="#f1efe4" stroke="#9bb8b5" stroke-width="2"/><g fill="#bfd5d0"><circle cx="22" cy="21" r="4"/><circle cx="42" cy="29" r="5"/><circle cx="27" cy="41" r="3"/></g></svg>']
+};
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));let d=typeData[b.dataset.type];document.getElementById('typeTitle').textContent=d[0];document.getElementById('typeDesc').textContent=d[1];document.getElementById('typeSource').textContent=d[2];document.getElementById('shape').innerHTML=d[3]});
+document.getElementById('check').onclick=()=>{let key={q1:'b',q2:'a',q3:'b'},score=0,done=0;for(let q in key){let a=document.querySelector('input[name="'+q+'"]:checked');if(a){done++;if(a.value===key[q])score++}}let out=document.getElementById('result');out.textContent=done<3?'Jawab ketiga soal terlebih dahulu ya.':'Skor: '+score+'/3 — '+(score===3?'Hebat! Semua jawaban benar.':'Ayo pelajari lagi materi dan coba kembali.');};
+update();requestAnimationFrame(drawScene);requestAnimationFrame(drawZoom);
+</script>
+</body></html>
